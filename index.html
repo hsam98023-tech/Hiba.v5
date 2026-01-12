@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Hiba 💗 Eternal Love</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&family=Amiri:ital,wght@1,700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+    <style>
+        :root { --gold: #d4af37; --deep-pink: #ff758c; --soft-pink: #ffeef0; }
+        
+        body, html { 
+            margin: 0; padding: 0; min-height: 100vh; 
+            font-family: 'Cairo', sans-serif; 
+            background: linear-gradient(135deg, #fdfcfb 0%, #e2d1c3 100%);
+            overflow-x: hidden; overflow-y: auto;
+        }
+
+        /* أثر اللمس */
+        .trail-text { 
+            position: fixed; pointer-events: none; font-size: 14px; z-index: 9999; 
+            color: var(--deep-pink); font-weight: bold; white-space: nowrap;
+            text-shadow: 1px 1px 5px white; animation: textFade 1.2s forwards; 
+        }
+        @keyframes textFade { 0% { opacity: 1; transform: scale(0.8); } 100% { opacity: 0; transform: translateY(-80px) scale(1.4); } }
+
+        .center-flex { display: flex; flex-direction: column; justify-content: center; align-items: center; min-height: 100vh; width: 100%; padding: 20px 0; box-sizing: border-box; }
+
+        .glass-panel { 
+            background: rgba(255, 255, 255, 0.85); 
+            backdrop-filter: blur(10px); 
+            padding: 25px; 
+            border-radius: 30px; 
+            text-align: center; 
+            border: 1px solid rgba(255,255,255,0.5); 
+            width: 90%; 
+            max-width: 400px; 
+            margin: 10px auto;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+        }
+
+        /* الكادو والكيكة */
+        .gift-container { position: relative; width: 120px; height: 120px; cursor: pointer; margin-bottom: 20px; }
+        .gift-box { width: 100%; height: 100%; background: var(--deep-pink); border-radius: 15px; position: relative; }
+        .gift-box::before { content: ''; position: absolute; width: 15px; height: 100%; background: var(--gold); left: 50%; transform: translateX(-50%); }
+        .gift-box::after { content: ''; position: absolute; height: 15px; width: 100%; background: var(--gold); top: 50%; transform: translateY(-50%); }
+
+        .cake { position: relative; width: 140px; height: 90px; background: #fff; border-radius: 15px; box-shadow: 0 8px 0 #ddd; margin-bottom: 20px; }
+        .icing { position: absolute; top: 0; width: 100%; height: 20px; background: var(--soft-pink); border-radius: 15px 15px 0 0; border-bottom: 3px dashed var(--deep-pink); }
+        .candle { position: absolute; top: -30px; left: 50%; width: 8px; height: 30px; background: var(--gold); transform: translateX(-50%); border-radius: 4px; }
+        .flame { position: absolute; top: -12px; left: 50%; width: 12px; height: 18px; background: orange; border-radius: 50%; animation: flicker 0.1s infinite alternate; }
+
+        /* العجلة */
+        #wheel { 
+            width: 220px; height: 220px; border-radius: 50%; border: 6px solid white; 
+            transition: transform 3s cubic-bezier(0.15, 0, 0.15, 1); 
+            background: conic-gradient(#ff758c 0deg 45deg, #6c5ce7 45deg 90deg, #fdcb6e 90deg 135deg, #00b894 135deg 180deg, #0984e3 180deg 225deg, #e17055 225deg 270deg, #a29bfe 270deg 315deg, #fab1a0 315deg 360deg);
+        }
+
+        /* حاوية الرسالة النهائية (بدون ظرف) */
+        .final-card {
+            display: none;
+            width: 90%;
+            max-width: 450px;
+            background: white;
+            padding: 30px;
+            border-radius: 25px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.1);
+            text-align: center;
+            margin: 20px auto;
+            border: 2px solid var(--soft-pink);
+            max-height: 80vh;
+            overflow-y: auto; /* السماح بالتمرير إذا كان النص طويلاً */
+        }
+
+        .typewriter-text {
+            font-family: 'Amiri', serif;
+            line-height: 1.8;
+            color: #444;
+            white-space: pre-wrap;
+            display: inline-block;
+        }
+
+        .countdown-container { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin: 15px 0; }
+        .time-box { background: var(--soft-pink); padding: 8px 2px; border-radius: 12px; }
+        .time-val { color: var(--deep-pink); font-weight: bold; font-size: 1.1rem; display: block; }
+        .time-label { font-size: 0.6rem; color: #777; }
+        
+        button { background: var(--deep-pink); color: white; border: none; padding: 12px 25px; border-radius: 25px; cursor: pointer; font-weight: bold; margin-top: 15px; width: 100%; }
+        #spin-timer { font-weight: bold; color: var(--gold); height: 1.5em; margin-top: 10px; }
+
+        @keyframes flicker { from { opacity: 0.8; transform: translateX(-50%) scale(1); } to { opacity: 1; transform: translateX(-50%) scale(1.1); } }
+    </style>
+</head>
+<body onpointermove="handlePointerMove(event)">
+
+    <div id="login-screen" class="center-flex">
+        <div class="glass-panel">
+            <h2 style="color: var(--deep-pink); font-family: 'Amiri';">Hiba's Secret Portal 💗</h2>
+            <input type="text" id="username" style="width:90%; padding:12px; margin:10px 0; border-radius:20px; border:1px solid #ddd; text-align:center;" placeholder="إسم المستخدم">
+            <input type="password" id="password" style="width:90%; padding:12px; margin:10px 0; border-radius:20px; border:1px solid #ddd; text-align:center;" placeholder="كلمة السر">
+            <button onclick="checkLogin()">دخول برقي ✨</button>
+        </div>
+    </div>
+
+    <div id="main-content" style="display:none;">
+        <div id="initial-stage" class="center-flex">
+            <div class="glass-panel">
+                <p>جاري تحضير المفاجأة...</p>
+                <div id="init-s" style="font-size: 3rem; color: var(--deep-pink); font-weight: bold;">3</div>
+            </div>
+        </div>
+
+        <div id="celebration-area" style="display:none;">
+            <div id="gift-stage" class="center-flex">
+                <div class="gift-container" onclick="openGift()"><div class="gift-box"></div></div>
+                <p style="color: var(--deep-pink); font-weight: bold;">اضغطي لفتح هديتك..</p>
+            </div>
+
+            <div id="cake-section" style="display:none;" class="center-flex">
+                <div class="cake"><div class="icing"></div><div class="candle"><div class="flame" id="flame"></div></div></div>
+                <button onclick="blowCandles()" style="width: auto;">اطفئي الشمعة ✨</button>
+            </div>
+
+            <div id="wheel-section" style="display:none;" class="center-flex">
+                <div class="glass-panel">
+                    <h3 style="color: var(--deep-pink); font-family: 'Amiri';">عجلة الأبيات</h3>
+                    <div id="wheel"></div>
+                    <div id="spin-timer"></div>
+                    <button id="spin-btn" onclick="spinWheel()">إبرام العجلة</button>
+                    <div id="poem-lines" style="margin-top: 15px; font-family: 'Amiri'; color: var(--gold); font-size: 1.2rem; line-height: 1.6;"></div>
+                </div>
+            </div>
+
+            <div id="final-card" class="final-card">
+                <h2 id="final-title" style="color: var(--deep-pink); font-family: 'Amiri'; font-size: 1.4rem; border-bottom: 2px solid var(--soft-pink); padding-bottom: 10px;"></h2>
+                <div id="typewriter" class="typewriter-text"></div>
+                
+                <div id="stats-area" style="display:none; margin-top:20px; animation: fadeIn 2s;">
+                    <p style="color: var(--deep-pink); font-weight: bold; font-size: 0.8rem;">قصتنا مستمرة منذ:</p>
+                    <div class="countdown-container">
+                        <div class="time-box"><span id="days" class="time-val">0</span><span class="time-label">يوم</span></div>
+                        <div class="time-box"><span id="hours" class="time-val">0</span><span class="time-label">ساعة</span></div>
+                        <div class="time-box"><span id="minutes" class="time-val">0</span><span class="time-label">دقيقة</span></div>
+                        <div class="time-box"><span id="seconds" class="time-val">0</span><span class="time-label">ثانية</span></div>
+                    </div>
+                    <textarea id="user-msg" style="width:100%; height:60px; margin-top:10px; border-radius:15px; padding:10px; border:1px solid #ddd; font-family: 'Cairo';" placeholder="اتركي لي رسالة سرية.."></textarea>
+                    <button onclick="sendWhatsApp()" style="background: #25D366;">إرسال واتساب 💚</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function handlePointerMove(e) {
+            let x = e.clientX || (e.touches && e.touches[0].clientX);
+            let y = e.clientY || (e.touches && e.touches[0].clientY);
+            if (x && y) {
+                const t = document.createElement('div'); t.className = 'trail-text';
+                t.innerHTML = "Hiba ❤️"; t.style.left = x+'px'; t.style.top = y+'px';
+                document.body.appendChild(t); setTimeout(() => t.remove(), 1200);
+            }
+        }
+
+        function checkLogin() {
+            if(document.getElementById('username').value.toLowerCase()==='hiba' && document.getElementById('password').value==='hamid') {
+                document.getElementById('login-screen').style.display='none';
+                document.getElementById('main-content').style.display='block';
+                let c=3; const i = setInterval(() => {
+                    c--; document.getElementById('init-s').innerText=c;
+                    if(c<=0) { clearInterval(i); document.getElementById('initial-stage').style.display='none'; document.getElementById('celebration-area').style.display='block'; }
+                }, 1000);
+            } else alert('بيانات خاطئة!');
+        }
+
+        function openGift() { confetti(); document.getElementById('gift-stage').style.display='none'; document.getElementById('cake-section').style.display='flex'; }
+        
+        function blowCandles() { 
+            document.getElementById('flame').style.display='none'; confetti(); 
+            setTimeout(() => { document.getElementById('cake-section').style.display='none'; document.getElementById('wheel-section').style.display='flex'; }, 800); 
+        }
+
+        let rot = 0, currentL = 0;
+        const poem = [
+            "يا من إذا أقبلتِ أزهرَ خاطري", "وتناثرتْ في الروحِ كلُّ أماني",
+            "جَمالُكِ ليسَ ملامحًا مرسومةً", "بل نَبضُ نورٍ سكنَ في وجداني",
+            "رِقَّتُكِ نَسْمةُ فجرٍ هادئة", "تمشي على قلبي بلا استئذانِ",
+            "أمّا صوتُكِ الحنونُ إذا سرى", "صارَ الدعاءَ، وصارَ لي أوطاني",
+            "إن قلتِ حرفًا، ذابَ فيهِ تعبي", "وسكتَ الحزنُ العتيقُ بداني",
+            "كأنّ صوتَكِ حينَ يلمسُ مسمعي", "يدُ سلامٍ فوقَ صدرٍ عاني"
+        ];
+
+        function spinWheel() {
+            const btn = document.getElementById('spin-btn');
+            const timerDiv = document.getElementById('spin-timer');
+            btn.disabled = true;
+            rot += 720 + Math.random()*360;
+            document.getElementById('wheel').style.transform = `rotate(${rot}deg)`;
+
+            setTimeout(() => {
+                for(let i=0; i<2; i++) {
+                    if(currentL < poem.length) {
+                        const p = document.createElement('p'); p.innerText = poem[currentL];
+                        p.style.margin = "4px 0";
+                        document.getElementById('poem-lines').appendChild(p);
+                        currentL++;
+                    }
+                }
+                
+                if(currentL < poem.length) {
+                    let wait = 0.3; // السرعة المطلوبة 0.3
+                    const countdown = setInterval(() => {
+                        wait -= 0.1;
+                        timerDiv.innerText = `اللفة القادمة في: ${Math.max(0, wait).toFixed(1)} ث`;
+                        if(wait <= 0) { clearInterval(countdown); timerDiv.innerText = ""; btn.disabled = false; }
+                    }, 100);
+                } else {
+                    btn.style.display='none';
+                    setTimeout(showFinal, 1200);
+                }
+            }, 3000);
+        }
+
+        const finalTitle = "عيد ميلادك ليس مجرد يوم، بل هو اليوم الذي وُلدت فيه سعادتي، وكل عام وأنتِ نبضي الذي لا يهدأ 💗";
+        const finalMsg = `في يوم ميلادك، لا أحتفل فقط بعامٍ جديد من عمرك، بل أحتفل بوجودك في حياتي، بضحكتك التي تُنير أيامي، وبقلبك الذي علّمني معنى الحب الحقيقي.\n\nكل لحظة معك هي هدية، وكل يوم بجانبك هو نعمة أحمد الله عليها. أتمنى لك سعادة لا تنتهي، وراحة تسكن قلبك، ونجاحًا يرافق خطواتك أينما ذهبتِ.\n\nأعدك أن أكون معك في الفرح قبل الحزن، وفي القوة قبل الضعف، وأن أبقى سندًا لك ما دامت الأيام تجمعنا.\n\nكل عام وأنتِ أقرب إلى قلبي، وأجمل في عيني، وأغلى ما أملك. دمتِ لي حياةً، ودام حبّنا نورًا لا ينطفئ.`;
+
+        function showFinal() {
+            document.getElementById('wheel-section').style.display='none';
+            const card = document.getElementById('final-card');
+            card.style.display = 'block';
+            
+            document.getElementById('final-title').innerText = finalTitle;
+            
+            // تأثير الكتابة للنص الطويل
+            let i = 0;
+            const target = document.getElementById('typewriter');
+            function type() {
+                if (i < finalMsg.length) {
+                    target.innerHTML += finalMsg.charAt(i);
+                    i++;
+                    // التمرير التلقائي للأسفل أثناء الكتابة
+                    card.scrollTop = card.scrollHeight;
+                    setTimeout(type, 30); 
+                } else {
+                    document.getElementById('stats-area').style.display = 'block';
+                    updateClock();
+                    setInterval(updateClock, 1000);
+                }
+            }
+            setTimeout(type, 1000);
+        }
+
+        function updateClock() {
+            const diff = new Date() - new Date('2024-07-15T00:00:00');
+            document.getElementById('days').innerText = Math.floor(diff/86400000);
+            document.getElementById('hours').innerText = Math.floor((diff/3600000)%24);
+            document.getElementById('minutes').innerText = Math.floor((diff/60000)%60);
+            document.getElementById('seconds').innerText = Math.floor((diff/1000)%60);
+        }
+
+        function sendWhatsApp() {
+            const msg = document.getElementById('user-msg').value;
+            window.open(`https://wa.me/212644332264?text=${encodeURIComponent("هبة أرسلت: " + msg)}`, '_blank');
+        }
+    </script>
+</body>
+</html>
